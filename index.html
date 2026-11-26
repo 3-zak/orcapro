@@ -3,10 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#061b3d">
- <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" type="image/png" href="./icons/icon-192.png">
-<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>OrçaPro - Mestre de Obras</title>
@@ -63,8 +60,8 @@ const calcTypes=['parede','reboco','laje','viga','impermeabilizacao','drywall','
 let calcResults={};
 const calcLabels={parede:'Paredes / Tijolos',reboco:'Reboco',laje:'Lajes',viga:'Vigas / Colunas',impermeabilizacao:'Impermeabilização',drywall:'Drywall',pvc:'Forro PVC',telhado:'Telhado / Calhas',pintura:'Pintura / Textura'};
 const calcFields={
-parede:`<div class="grid2"><label>Comprimento (m)<input id="p-comp" class="field" type="number" min=".01" step=".01"></label><label>Altura (m)<input id="p-alt" class="field" type="number" min=".01" step=".01"></label><label>Portas (un)<input id="p-portas" class="field" type="number" min="0" value="0"></label><label>Área por porta (m²)<input id="p-porta" class="field" type="number" value="1.68" step=".01"></label><label>Janelas (un)<input id="p-janelas" class="field" type="number" min="0" value="0"></label><label>Área por janela (m²)<input id="p-janela" class="field" type="number" value="1.5" step=".01"></label></div><label>Bloco<select id="p-tipo" class="field"><option value="38">Cerâmico 9x19x19 (38/m²)</option><option value="32">Cerâmico 11,5x19x19 (32/m²)</option><option value="12.5">Concreto 14x19x39 (12,5/m²)</option></select></label>`,
-reboco:`<div class="grid2"><label>Comprimento (m)<input id="r-comp" class="field" type="number" min=".01"></label><label>Altura (m)<input id="r-alt" class="field" type="number" min=".01"></label><label>Espessura (cm)<input id="r-esp" class="field" type="number" value="2" min=".1" step=".1"></label><label>Vãos (m²)<input id="r-vaos" class="field" type="number" value="0" min="0"></label></div>`,
+parede:`<div class="grid2"><label>Comprimento (m)<input id="p-comp" class="field" type="number" min=".01" step=".01"></label><label>Altura (m)<input id="p-alt" class="field" type="number" min=".01" step=".01"></label><label>Portas (un)<input id="p-portas" class="field" type="number" min="0" value="0"></label><label>Área por porta (m²)<input id="p-porta" class="field" type="number" value="1.68" step=".01"></label><label>Janelas (un)<input id="p-janelas" class="field" type="number" min="0" value="0"></label><label>Área por janela (m²)<input id="p-janela" class="field" type="number" value="1.5" step=".01"></label></div><label>Bloco<select id="p-tipo" class="field"><option value="25">Cerâmico 9x19x19 (25/m²)</option><option value="26.67">Cerâmico 11,5x14x24 (26,67/m²)</option><option value="12.5">Cerâmico 14x19x39 (12,5/m²)</option><option value="12.5">Concreto 14x19x39 (12,5/m²)</option></select></label>`,
+reboco:`<div class="rounded-lg bg-blue-50 border border-blue-200 p-3 text-xs text-blue-900">Cálculo unificado de chapisco + reboco. Informe a espessura total das duas camadas.</div><div class="grid2"><label>Comprimento (m)<input id="r-comp" class="field" type="number" min=".01" step=".01"></label><label>Altura (m)<input id="r-alt" class="field" type="number" min=".01" step=".01"></label><label>Espessura total — chapisco + reboco (cm)<input id="r-esp" class="field" type="number" value="2.5" min=".1" step=".1"></label><label>Vãos (m²)<input id="r-vaos" class="field" type="number" value="0" min="0" step=".01"></label></div>`,
 laje:`<div class="grid2"><label>Largura (m)<input id="l-larg" class="field" type="number" min=".01"></label><label>Comprimento (m)<input id="l-comp" class="field" type="number" min=".01"></label></div>`,
 viga:`<div class="grid2"><label>Comprimento total (m)<input id="v-comp" class="field" type="number" min=".01"></label><label>Seção<select id="v-tipo" class="field"><option value=".02">10 x 20 cm</option><option value=".028">14 x 20 cm</option><option value=".042">14 x 30 cm</option></select></label></div>`,
 impermeabilizacao:`<label>Aplicação<select id="i-tipo" class="field"><option value="0.5">Baldrame / tinta asfáltica</option><option value="0.7">Parede com umidade</option><option value="1">Reboco impermeável</option></select></label><label>Área ou comprimento de aplicação<input id="i-area" class="field" type="number" min=".01"></label>`,
@@ -78,8 +75,8 @@ function switchCalc(type){document.querySelectorAll('.calcbtn').forEach(b=>b.cla
 function buildCalcNav(){$('calc-nav').innerHTML=calcTypes.map(t=>`<button data-calc="${t}" class="calcbtn shrink-0 px-3 py-2 rounded-lg text-xs bg-white border" onclick="switchCalc('${t}')">${calcLabels[t]}</button>`).join('');switchCalc('parede')}
 function valid(...ids){for(const id of ids){if(!$(id)||!Number.isFinite(Number($(id).value))||Number($(id).value)<=0){alert('Preencha todas as medidas com valores maiores que zero.');return false}}return true}
 function runCalc(t){let a=[],area=0,ceil=Math.ceil;
-if(t==='parede'){if(!valid('p-comp','p-alt'))return;area=Math.max(0,num('p-comp')*num('p-alt')-num('p-portas')*num('p-porta')-num('p-janelas')*num('p-janela'));a=[['Blocos / tijolos',ceil(area*Number($('p-tipo').value)),'un'],['Cimento para assentamento',ceil(area*.12),'sacos'],['Areia média',Math.ceil(area*.25*10)/10,'m³']]}
-if(t==='reboco'){if(!valid('r-comp','r-alt','r-esp'))return;area=Math.max(0,num('r-comp')*num('r-alt')-num('r-vaos'));let vol=area*num('r-esp')/100;a=[['Cimento (estimativa)',ceil(vol*7.5),'sacos'],['Cal hidratada (estimativa)',ceil(vol*5.5),'sacos'],['Areia (estimativa)',Math.ceil(vol*1.15*10)/10,'m³']]}
+if(t==='parede'){if(!valid('p-comp','p-alt'))return;area=Math.max(0,num('p-comp')*num('p-alt')-num('p-portas')*num('p-porta')-num('p-janelas')*num('p-janela'));a=[['Blocos / tijolos (com 10% de perda)',ceil(area*Number($('p-tipo').value)*1.10),'un'],['Cimento para assentamento',ceil(area*.12),'sacos'],['Areia média (com 10% de margem)',Math.ceil(area*.02*1.10*100)/100,'m³']]}
+if(t==='reboco'){if(!valid('r-comp','r-alt','r-esp'))return;area=Math.max(0,num('r-comp')*num('r-alt')-num('r-vaos'));if(area<=0){alert('A área líquida precisa ser maior que zero. Confira as medidas e os vãos.');return}let vol=area*num('r-esp')/100;let sacosCimento=ceil(vol*7.5);let aditivoMl=sacosCimento*100;a=[['Cimento (estimativa)',sacosCimento,'sacos de 50 kg'],['Areia (estimativa)',Math.ceil(vol*1.15*10)/10,'m³'],['Aditivo plastificante (Vedacit ou Quartzolit)',aditivoMl,'ml']]}
 if(t==='laje'){if(!valid('l-larg','l-comp'))return;area=num('l-larg')*num('l-comp');a=[['Vigotas pré-moldadas',Math.ceil(area*2.3),'m'],['Enchimento cerâmico / EPS',Math.ceil(area*3.3),'un'],['Concreto para capa de 8 cm',+(area*.08).toFixed(2),'m³'],['Cimento (estimativa)',ceil(area*.08*7*7),'sacos']]}
 if(t==='viga'){if(!valid('v-comp'))return;let vol=num('v-comp')*Number($('v-tipo').value);a=[['Aço longitudinal (estimativa)',ceil(num('v-comp')*4/12),'barras de 12 m'],['Estribos a cada 20 cm',ceil(num('v-comp')/.2),'un'],['Concreto',+(vol).toFixed(3),'m³'],['Cimento (estimativa)',ceil(vol*7.5),'sacos']]}
 if(t==='impermeabilizacao'){if(!valid('i-area'))return;let q=num('i-area')*Number($('i-tipo').value);a=[['Impermeabilizante (estimativa)',Math.ceil(q*10)/10,'litros']]}
@@ -148,13 +145,5 @@ init();
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .hidden{display:none!important}
 </style>
- <script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js')
-      .catch(error => console.error(error));
-  });
-}
-</script>
 </body>
 </html>
